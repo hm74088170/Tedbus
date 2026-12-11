@@ -1,0 +1,100 @@
+/* You can add global styles to this file, and also import other style files */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+html, body { height: 100%; }
+body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+::-webkit-scrollbar{
+    background: white;
+    width: 0;
+}
+
+
+
+/* ======================================================================
+   Theme tokens (light default, dark when <html class="dark">)
+   ====================================================================== */
+:root {
+  --tb-bg: #ffffff;
+  --tb-surface: #f7f7f9;
+  --tb-card: #ffffff;
+  --tb-text: #1c1c1c;
+  --tb-muted: #6b7280;
+  --tb-border: #e5e7eb;
+  --tb-primary: #d84e55;
+  --tb-hover: #f3f4f6;
+}
+html.dark {
+  --tb-bg: #121418;
+  --tb-surface: #1b1f27;
+  --tb-card: #1f242d;
+  --tb-text: #e6e8ec;
+  --tb-muted: #9aa3b2;
+  --tb-border: #343b48;
+  --tb-primary: #ef6b72;
+  --tb-hover: #2a303b;
+}
+body { background: var(--tb-bg); color: var(--tb-text); transition: background-color .15s ease, color .15s ease; }
+
+/* ---- shared building blocks used by the new screens ---- */
+.tb-surface { background: var(--tb-surface); }
+.tb-card { background: var(--tb-card); border: 1px solid var(--tb-border); border-radius: 12px; }
+.tb-border { border-color: var(--tb-border); }
+.tb-muted { color: var(--tb-muted); }
+.tb-hover:hover { background: var(--tb-hover); }
+.tb-input { background: var(--tb-card); color: var(--tb-text); border: 1px solid var(--tb-border); border-radius: 8px; padding: 6px 10px; }
+.tb-input::placeholder { color: var(--tb-muted); }
+.tb-btn { background: var(--tb-primary); color: #fff; border-radius: 8px; padding: 6px 14px; font-weight: 600; }
+.tb-btn:disabled, .tb-btn-ghost:disabled { opacity: .5; cursor: not-allowed; }
+.tb-btn-ghost { border: 1px solid var(--tb-border); color: var(--tb-text); border-radius: 8px; padding: 6px 14px; }
+.tb-link { color: var(--tb-primary); background: none; border: 0; padding: 0; cursor: pointer; }
+.tb-link:disabled { opacity: .5; cursor: default; }
+.tb-tab { border: 1px solid var(--tb-border); border-radius: 999px; padding: 4px 14px; color: var(--tb-text); background: var(--tb-card); }
+.tb-tab-active { background: var(--tb-primary); color: #fff; border-color: var(--tb-primary); }
+.tb-chip { border: 1px solid var(--tb-border); border-radius: 999px; padding: 1px 8px; }
+.tb-badge { background: var(--tb-primary); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+.tb-unread { border-left: 4px solid var(--tb-primary); }
+.tb-highlight { border-color: var(--tb-primary); box-shadow: 0 0 0 1px var(--tb-primary) inset; }
+.tb-status-sent { color: #1f9d55; border-color: #1f9d55; }
+.tb-status-failed { color: #e04848; border-color: #e04848; }
+.tb-status-retrying, .tb-status-pending { color: #d99a00; border-color: #d99a00; }
+.tb-cong-low { color: #1f9d55; border-color: #1f9d55; }
+.tb-cong-moderate { color: #d99a00; border-color: #d99a00; }
+.tb-cong-heavy { color: #e04848; border-color: #e04848; }
+.tb-table th, .tb-table td { padding: 8px 6px; border-bottom: 1px solid var(--tb-border); }
+.tb-row-active { background: var(--tb-hover); }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--tb-primary); outline-offset: 2px; }
+
+/* ======================================================================
+   Dark-mode adaptation of the existing screens (Tailwind utilities and
+   component CSS that hard-code light colours). Kept in one place so a
+   component can be migrated to the tokens above at any time.
+   ====================================================================== */
+html.dark .bg-white,
+html.dark .bg-gray-100,
+html.dark .bg-gray-50 { background-color: var(--tb-card) !important; }
+html.dark .bg-gray-200 { background-color: var(--tb-hover) !important; }
+html.dark .hover\:bg-gray-100:hover { background-color: var(--tb-hover) !important; }
+html.dark .text-black,
+html.dark .text-gray-700,
+html.dark .text-gray-600 { color: var(--tb-text) !important; }
+html.dark .text-gray-500,
+html.dark .text-gray-400 { color: var(--tb-muted) !important; }
+html.dark .border-gray-100,
+html.dark .border-gray-200,
+html.dark .border-gray-300,
+html.dark .border-gray-500 { border-color: var(--tb-border) !important; }
+html.dark svg.fill-black, html.dark nav svg { fill: var(--tb-text); }
+html.dark nav .bg-main-color svg { fill: #fff; }
+html.dark .mat-mdc-menu-panel, html.dark .mat-mdc-dialog-surface, html.dark .mat-datepicker-content,
+html.dark .mat-mdc-table { background: var(--tb-card) !important; color: var(--tb-text) !important; }
+html.dark .mat-mdc-menu-item .mdc-list-item__primary-text,
+html.dark .mat-mdc-dialog-title, html.dark .mat-mdc-dialog-content,
+html.dark .mat-mdc-cell, html.dark .mat-mdc-header-cell { color: var(--tb-text) !important; }
+html.dark .mat-calendar-body-cell-content, html.dark .mat-calendar-table-header,
+html.dark .mat-calendar-period-button, html.dark .mat-calendar-arrow { color: var(--tb-text) !important; fill: var(--tb-text); }
+html.dark input, html.dark select, html.dark textarea { background-color: var(--tb-card); color: var(--tb-text); border-color: var(--tb-border); }
+html.dark .material-icons { color: inherit; }
+/* leaflet: darken the OSM tiles only */
+html.dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
+html.dark .leaflet-popup-content-wrapper, html.dark .leaflet-popup-tip { background: var(--tb-card); color: var(--tb-text); }

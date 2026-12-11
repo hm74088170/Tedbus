@@ -1,0 +1,58 @@
+<main class="max-w-3xl mx-auto p-4 min-h-[60vh]">
+  <h1 class="text-2xl font-bold mb-3">{{ 'notif.title' | t }}</h1>
+
+  <p *ngIf="!session.isLoggedIn" class="tb-muted">{{ 'common.loginRequired' | t }}</p>
+
+  <ng-container *ngIf="session.isLoggedIn">
+    <div class="flex gap-2 mb-4" role="tablist">
+      <button class="tb-tab" [class.tb-tab-active]="tab === 'history'" (click)="tab = 'history'" role="tab">{{ 'notif.history' | t }}</button>
+      <button class="tb-tab" [class.tb-tab-active]="tab === 'prefs'" (click)="tab = 'prefs'" role="tab">{{ 'notif.preferences' | t }}</button>
+    </div>
+
+    <section *ngIf="tab === 'history'">
+      <div class="flex justify-end mb-2" *ngIf="items.length">
+        <button class="tb-link text-sm" (click)="markAll()">{{ 'notif.markAll' | t }}</button>
+      </div>
+      <p *ngIf="loading" class="tb-muted">…</p>
+      <p *ngIf="!loading && !items.length" class="tb-muted">{{ 'notif.empty' | t }}</p>
+
+      <article *ngFor="let n of items" class="tb-card p-3 mb-3" [class.tb-unread]="!n.read" (click)="open(n)">
+        <div class="flex justify-between gap-2">
+          <h3 class="font-semibold">
+            <span class="tb-badge mr-2">{{ ('notif.type.' + n.type) | t }}</span>{{ n.title }}
+          </h3>
+          <span class="tb-muted text-xs whitespace-nowrap">{{ n.createdAt | date:'medium' }}</span>
+        </div>
+        <p class="mt-1">{{ n.body }}</p>
+        <div class="flex flex-wrap gap-2 mt-2 text-xs items-center">
+          <span *ngFor="let c of n.channels" class="tb-chip" [ngClass]="'tb-status-' + c.status"
+                [title]="c.lastError || c.note || ''">
+            {{ ('notif.channel.' + c.name) | t }}: {{ ('notif.status.' + c.status) | t }}<span *ngIf="c.attempts > 1"> ({{ c.attempts }}×)</span>
+          </span>
+          <button *ngIf="hasFailure(n)" class="tb-link" (click)="retry(n); $event.stopPropagation()">{{ 'notif.retry' | t }}</button>
+        </div>
+      </article>
+
+      <div class="flex justify-center gap-3 mt-3" *ngIf="pages > 1">
+        <button class="tb-btn-ghost" [disabled]="page <= 1" (click)="go(page - 1)">‹</button>
+        <span>{{ page }} / {{ pages }}</span>
+        <button class="tb-btn-ghost" [disabled]="page >= pages" (click)="go(page + 1)">›</button>
+      </div>
+    </section>
+
+    <section *ngIf="tab === 'prefs'" class="tb-card p-4">
+      <h2 class="font-semibold mb-2">{{ 'notif.channels' | t }}</h2>
+      <label class="flex items-center gap-2 mb-2"><input type="checkbox" [(ngModel)]="prefs.email"> {{ 'notif.channel.email' | t }}</label>
+      <label class="flex items-center gap-2 mb-2"><input type="checkbox" [(ngModel)]="prefs.push"> {{ 'notif.channel.push' | t }}</label>
+      <p class="tb-muted text-xs mb-3" *ngIf="prefs.push && pushPermission !== 'granted' && pushPermission !== 'unsupported'">
+        {{ 'notif.browserPermission' | t }}
+        <button class="tb-link" (click)="askPermission()">{{ 'notif.allow' | t }}</button>
+      </p>
+      <h2 class="font-semibold mb-2 mt-4">{{ 'notif.promoTitle' | t }}</h2>
+      <label class="flex items-center gap-2 mb-3"><input type="checkbox" [(ngModel)]="prefs.promotional"> {{ 'notif.promoOptIn' | t }}</label>
+      <p class="tb-muted text-xs mb-3">{{ 'notif.alwaysHistory' | t }}</p>
+      <button class="tb-btn" (click)="savePrefs()">{{ 'common.save' | t }}</button>
+      <span *ngIf="saved" class="ml-3 text-green-600" role="status">✔ {{ 'common.saved' | t }}</span>
+    </section>
+  </ng-container>
+</main>

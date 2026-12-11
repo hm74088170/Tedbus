@@ -1,0 +1,31 @@
+<div class="mt-3 p-3 tb-surface rounded" *ngIf="state !== 'loading'">
+  <ng-container *ngIf="state === 'blocked'">
+    <p class="tb-muted text-sm">{{ ('review.blocked.' + reason) | t }}</p>
+  </ng-container>
+
+  <ng-container *ngIf="state === 'done' && !editing">
+    <p class="font-semibold">{{ 'review.yours' | t }}: <span class="text-yellow-500">{{ '★'.repeat(existing.rating) }}</span></p>
+    <p class="whitespace-pre-line">{{ existing.text }}</p>
+    <p class="tb-muted text-xs mt-1" *ngIf="existing.status && existing.status !== 'visible'">{{ 'review.hiddenNote' | t }}</p>
+    <button *ngIf="canEdit" class="tb-btn-ghost mt-2" (click)="startEdit()">{{ 'review.edit' | t }}</button>
+    <p *ngIf="!canEdit" class="tb-muted text-xs mt-1">{{ 'review.locked' | t }}</p>
+  </ng-container>
+
+  <ng-container *ngIf="state === 'eligible' || editing">
+    <h4 class="font-semibold mb-1">{{ (editing ? 'review.edit' : 'review.rateJourney') | t }}</h4>
+    <div class="text-2xl mb-2" role="radiogroup" [attr.aria-label]="'review.rating' | t">
+      <button *ngFor="let s of stars" type="button" class="px-0.5 bg-transparent border-0 cursor-pointer"
+        [class.text-yellow-500]="s <= rating" [class.opacity-40]="s > rating" (click)="rating = s"
+        [attr.aria-label]="s + ' / 5'">★</button>
+    </div>
+    <textarea class="tb-input w-full" rows="3" [(ngModel)]="text" maxlength="1500"
+      [placeholder]="'review.placeholder' | t"></textarea>
+    <p class="text-xs tb-muted">{{ remaining > 0 ? ('review.moreChars' | t:{ n: remaining }) : '✔' }}</p>
+    <p *ngIf="error" class="text-red-500 text-sm" role="alert">{{ error }}</p>
+    <div class="mt-2 flex gap-2">
+      <button class="tb-btn" (click)="submit()">{{ 'review.submit' | t }}</button>
+      <button *ngIf="editing" class="tb-btn-ghost" (click)="editing = false">{{ 'common.cancel' | t }}</button>
+    </div>
+    <p class="tb-muted text-xs mt-1" *ngIf="!editing">{{ 'review.editNote' | t }}</p>
+  </ng-container>
+</div>

@@ -1,0 +1,23 @@
+<div class="p-4 w-full">
+  <h2 class="text-xl font-semibold mb-3">{{ 'profile.activity' | t }}</h2>
+  <p *ngIf="!data" class="tb-muted">…</p>
+  <ng-container *ngIf="data">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
+      <div class="tb-card p-3 text-center"><div class="text-2xl font-bold">{{ data.stats.posts }}</div><div class="tb-muted text-sm">{{ 'profile.posts' | t }}</div></div>
+      <div class="tb-card p-3 text-center"><div class="text-2xl font-bold">{{ data.stats.comments }}</div><div class="tb-muted text-sm">{{ 'profile.comments' | t }}</div></div>
+      <div class="tb-card p-3 text-center"><div class="text-2xl font-bold">{{ data.stats.likesGiven }}</div><div class="tb-muted text-sm">{{ 'profile.likesGiven' | t }}</div></div>
+      <div class="tb-card p-3 text-center"><div class="text-2xl font-bold">{{ data.stats.likesReceived }}</div><div class="tb-muted text-sm">{{ 'profile.likesReceived' | t }}</div></div>
+    </div>
+    <h3 class="font-semibold mb-2">{{ 'profile.posts' | t }}</h3>
+    <p *ngIf="!data.posts.length" class="tb-muted">{{ 'profile.noActivity' | t }}</p>
+    <div *ngFor="let p of data.posts" class="tb-card p-3 mb-2">
+      <a class="font-semibold hover:underline" [routerLink]="['/community/post', p._id]">{{ p.title }}</a>
+      <div class="tb-muted text-xs">{{ p.createdAt | date:'mediumDate' }} · ♥ {{ p.likes }} · 💬 {{ p.commentCount }}</div>
+    </div>
+    <h3 class="font-semibold mt-4 mb-2" *ngIf="data.commented.length">{{ 'profile.comments' | t }}</h3>
+    <div *ngFor="let c of data.commented" class="tb-card p-3 mb-2">
+      <a class="font-semibold hover:underline" [routerLink]="['/community/post', c.post._id]">{{ c.post.title }}</a>
+      <p *ngFor="let m of c.comments" class="text-sm tb-muted">“{{ m.text }}”</p>
+    </div>
+  </ng-container>
+</div>

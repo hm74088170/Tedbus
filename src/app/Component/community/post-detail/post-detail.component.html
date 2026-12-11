@@ -1,0 +1,5 @@
+<main class="max-w-3xl mx-auto p-4 min-h-[60vh]">
+  <a routerLink="/community" class="tb-link text-sm">‹ {{ 'community.title' | t }}</a>
+  <p *ngIf="notFound" class="mt-4 tb-muted">{{ 'community.notFound' | t }}</p>
+  <app-post-card *ngIf="post" class="block mt-3" [post]="post" [expanded]="true" (removed)="gone()"></app-post-card>
+</main>

@@ -1,0 +1,47 @@
+<main class="max-w-4xl mx-auto p-4 min-h-[60vh]">
+  <h1 class="text-2xl font-bold mb-3">{{ 'mod.title' | t }}</h1>
+  <p *ngIf="forbidden" class="tb-muted">{{ 'mod.forbidden' | t }}</p>
+  <p *ngIf="msg" role="alert" class="text-red-500">{{ msg }}</p>
+
+  <ng-container *ngIf="!forbidden">
+    <h2 class="font-semibold mt-4 mb-2">{{ 'mod.posts' | t }}</h2>
+    <p *ngIf="!posts.length" class="tb-muted">{{ 'mod.empty' | t }}</p>
+    <div *ngFor="let p of posts" class="tb-card p-3 mb-3">
+      <div class="flex justify-between gap-2 flex-wrap">
+        <strong>{{ p.title }}</strong>
+        <span class="tb-chip">{{ p.status }} · ⚑ {{ p.reports?.length || 0 }}</span>
+      </div>
+      <p class="text-sm tb-muted">{{ p.authorName }}</p>
+      <p class="whitespace-pre-line">{{ p.body }}</p>
+      <ul class="text-sm mt-1" *ngIf="p.reports?.length"><li *ngFor="let r of p.reports">⚑ {{ r.reason || '—' }}</li></ul>
+      <div class="flex gap-2 mt-2">
+        <button class="tb-btn-ghost" (click)="actPost(p, 'restore')">{{ 'mod.restore' | t }}</button>
+        <button class="tb-btn-ghost" (click)="actPost(p, 'hide')">{{ 'mod.hide' | t }}</button>
+        <button class="tb-btn" (click)="actPost(p, 'remove')">{{ 'mod.remove' | t }}</button>
+      </div>
+      <div *ngFor="let c of p.reportedComments" class="border-t tb-border mt-2 pt-2 text-sm">
+        💬 <strong>{{ c.authorName }}</strong>: {{ c.text }} <span class="tb-chip">{{ c.status }} · ⚑ {{ c.reports.length }}</span>
+        <div class="flex gap-2 mt-1">
+          <button class="tb-link" (click)="actPost(p, 'restore', c._id)">{{ 'mod.restore' | t }}</button>
+          <button class="tb-link" (click)="actPost(p, 'remove', c._id)">{{ 'mod.remove' | t }}</button>
+        </div>
+      </div>
+    </div>
+
+    <h2 class="font-semibold mt-6 mb-2">{{ 'mod.reviews' | t }}</h2>
+    <p *ngIf="!reviews.length" class="tb-muted">{{ 'mod.empty' | t }}</p>
+    <div *ngFor="let r of reviews" class="tb-card p-3 mb-3">
+      <div class="flex justify-between gap-2 flex-wrap">
+        <strong>{{ r.customerName }} · {{ r.rating }}★</strong>
+        <span class="tb-chip">{{ r.status }} · ⚑ {{ r.reports?.length || 0 }}</span>
+      </div>
+      <p class="whitespace-pre-line">{{ r.text }}</p>
+      <ul class="text-sm mt-1" *ngIf="r.reports?.length"><li *ngFor="let x of r.reports">⚑ {{ x.reason || '—' }}</li></ul>
+      <div class="flex gap-2 mt-2">
+        <button class="tb-btn-ghost" (click)="actReview(r, 'restore')">{{ 'mod.restore' | t }}</button>
+        <button class="tb-btn-ghost" (click)="actReview(r, 'hide')">{{ 'mod.hide' | t }}</button>
+        <button class="tb-btn" (click)="actReview(r, 'remove')">{{ 'mod.remove' | t }}</button>
+      </div>
+    </div>
+  </ng-container>
+</main>

@@ -1,0 +1,93 @@
+<div class="ProfilePannel">
+    <div class="leftPart">
+      <ul class="leftPannel">
+        <li class="leftPannel_eachListItem">
+          <mat-icon style="color: grey; font-size: 30px; height: 100% ;width:100%;">perm_identity</mat-icon>
+  
+          <div class="leftPannel_eachListItem_text">
+            {{ 'profile.dashboard' | t }}
+          </div>
+  
+        </li>
+        <div class="line"></div>
+        <!-- Other list items -->
+        <li class="leftPannel_eachListOption" (click)="handlelistitemclick('trips')">
+          <i class="material-icons" style="color: grey; font-size: 30px;">location_on</i>
+  
+          <div class="leftPannel_eachListItem_text">{{ 'nav.myTrips' | t }}</div>
+        </li>
+        <div class="line"></div>
+        <!-- Add other list items here -->
+        <li class="leftPannel_eachListOption" (click)="handlelistitemclick('profile')">
+          <i class="material-icons" style="color: grey; font-size: 30px;">settings</i>
+          <div class="leftPannel_eachListItem_text">{{ 'nav.profile' | t }}</div>
+        </li>
+        <div class="line"></div>
+        <li class="leftPannel_eachListOption" (click)="handlelistitemclick('activity')">
+          <i class="material-icons" style="color: grey; font-size: 30px;">forum</i>
+          <div class="leftPannel_eachListItem_text">{{ 'profile.activity' | t }}</div>
+        </li>
+        <div class="line"></div>
+        <li class="leftPannel_eachListOption" (click)="handlelistitemclick('wallet')">
+          <i class="material-icons" style="color: grey; font-size: 30px;">account_balance_wallet</i>
+  
+          <div class="leftPannel_eachListItem_text">{{ 'nav.wallet' | t }}</div>
+        </li>
+        <div class="line"></div>
+      </ul>
+    </div>
+    <div class="seprator"></div>
+  
+    <div *ngIf="selecteditem === 'trips'">
+      <!-- MyTrips component or content -->
+      <app-my-trip [booking]="mytrip"></app-my-trip> 
+    </div>
+    <div *ngIf="selecteditem === 'activity'" style="flex:1">
+      <app-user-activity [userId]="customerId"></app-user-activity>
+    </div>
+    <div *ngIf="selecteditem === 'wallet'">
+      {{ 'profile.walletSoon' | t }}
+    </div>
+    <div *ngIf="selecteditem === 'profile'" class="rightPannel">
+      <span class="profileHeading">{{ 'nav.profile' | t }}</span>
+      <div class="profilebox">
+        <div style="display: flex; justify-content: space-between">
+          <div
+            style="display: flex; flex-direction: column; margin-left: 20px; height: 50px; justify-content: space-evenly">
+            <div class="userDetailHeading">{{ 'profile.name' | t }}</div>
+            <div class="userDetailInfo">{{ currentcustomer ? currentname : 'User' }}</div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; margin-left: 20px; height: 50px; justify-content: space-evenly">
+            <div class="userDetailHeading">{{ 'profile.dob' | t }}</div>
+            <div class="userDetailInfo">1993-03-04</div>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 5%">
+          <div
+            style="display: flex; flex-direction: column; margin-left: 20px; height: 50px; justify-content: space-evenly">
+            <div class="userDetailHeading">{{ 'profile.gender' | t }}</div>
+            <div class="userDetailInfo">{{ currentcustomer ? currentcustomer.gender : '-' }}</div>
+          </div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 5%">
+          <div class="contactLine"></div>
+          <div class="contactDetailsHeading">{{ 'profile.contact' | t }}</div>
+          <div class="contactLine"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; margin-top: 5%">
+          <div
+            style="display: flex; flex-direction: column; margin-left: 20px; height: 50px; justify-content: space-evenly">
+            <div class="userDetailHeading">{{ 'profile.email' | t }}</div>
+            <div class="userDetailInfo">{{ currentcustomer ? currentemail : '-' }}</div>
+          </div>
+          <div
+            style="display: flex; flex-direction: column; margin-left: 20px; height: 50px; justify-content: space-evenly">
+            <div class="userDetailHeading">{{ 'profile.phone' | t }}</div>
+            <div class="userDetailInfo">12345678</div>
+          </div>
+        </div>
+      </div>
+  
+    </div>
+  </div>

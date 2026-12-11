@@ -1,0 +1,100 @@
+<main class="max-w-6xl mx-auto p-4">
+  <h1 class="text-2xl font-bold mb-3">{{ 'planner.title' | t }}</h1>
+
+  <div class="grid gap-4 lg:grid-cols-[360px_1fr]">
+    <section class="tb-card p-4 self-start">
+      <label class="text-sm font-medium" for="from">{{ 'planner.from' | t }}</label>
+      <input id="from" class="tb-input w-full" [(ngModel)]="query.origin" (input)="onType('origin')" autocomplete="off" [placeholder]="'planner.searchPlace' | t">
+      <ng-container *ngTemplateOutlet="sugg; context: { f: 'origin' }"></ng-container>
+
+      <div class="my-2 text-center"><button class="tb-link text-sm" (click)="swap()" [attr.aria-label]="'planner.swap' | t">⇅ {{ 'planner.swap' | t }}</button></div>
+
+      <label class="text-sm font-medium" for="to">{{ 'planner.to' | t }}</label>
+      <input id="to" class="tb-input w-full" [(ngModel)]="query.destination" (input)="onType('destination')" autocomplete="off" [placeholder]="'planner.searchPlace' | t">
+      <ng-container *ngTemplateOutlet="sugg; context: { f: 'destination' }"></ng-container>
+
+      <label class="text-sm font-medium block mt-3" for="wp">{{ 'planner.waypoints' | t }} ({{ waypoints.length }}/8)</label>
+      <input id="wp" class="tb-input w-full" [(ngModel)]="query.waypoint" (input)="onType('waypoint')" autocomplete="off" [placeholder]="'planner.addWaypoint' | t">
+      <ng-container *ngTemplateOutlet="sugg; context: { f: 'waypoint' }"></ng-container>
+      <ol class="mt-2 text-sm">
+        <li *ngFor="let w of waypoints; let i = index" class="flex items-center gap-1 mb-1">
+          <span class="flex-1 truncate" [title]="w.name">{{ i + 1 }}. {{ w.name }}</span>
+          <button class="tb-link" (click)="moveWaypoint(i, -1)" [attr.aria-label]="'planner.up' | t">↑</button>
+          <button class="tb-link" (click)="moveWaypoint(i, 1)" [attr.aria-label]="'planner.down' | t">↓</button>
+          <button class="tb-link" (click)="removeWaypoint(i)" [attr.aria-label]="'common.delete' | t">✕</button>
+        </li>
+      </ol>
+
+      <button class="tb-btn w-full mt-3" (click)="plan()" [disabled]="loading">{{ (loading ? 'planner.finding' : 'planner.find') | t }}</button>
+      <p *ngIf="error" class="text-red-500 text-sm mt-2" role="alert">{{ error }}</p>
+
+      <ng-template #sugg let-f="f">
+        <ul *ngIf="suggestions && suggestions.field === f" class="tb-card mt-1 max-h-48 overflow-auto text-sm" role="listbox">
+          <li *ngFor="let s of suggestions.items" class="p-2 cursor-pointer hover:bg-gray-100 tb-hover" role="option" tabindex="0"
+              (click)="choose(s)" (keyup.enter)="choose(s)">{{ s.name }}</li>
+          <li *ngIf="!suggestions.items.length" class="p-2 tb-muted">{{ 'planner.noPlaces' | t }}</li>
+        </ul>
+      </ng-template>
+
+      <div class="mt-5 border-t tb-border pt-3" *ngIf="session.isLoggedIn">
+        <h2 class="font-semibold mb-2">{{ 'planner.saved' | t }}</h2>
+        <p *ngIf="!saved.length" class="tb-muted text-sm">{{ 'planner.noSaved' | t }}</p>
+        <div *ngFor="let s of saved" class="flex items-center gap-2 text-sm mb-1">
+          <button class="tb-link flex-1 text-left truncate" (click)="useSaved(s)">★ {{ s.name }}</button>
+          <button class="tb-link" (click)="deleteSaved(s)" [attr.aria-label]="'common.delete' | t">✕</button>
+        </div>
+        <div class="flex gap-2 mt-2" *ngIf="origin && destination">
+          <input class="tb-input flex-1" [(ngModel)]="saveName" maxlength="80" [placeholder]="'planner.routeName' | t">
+          <button class="tb-btn-ghost" (click)="save()">{{ 'common.save' | t }}</button>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div id="planner-map" class="rounded border tb-border" style="height: 380px"></div>
+      <p *ngIf="mapMissing" class="text-red-500 text-sm">{{ 'planner.mapMissing' | t }}</p>
+
+      <ng-container *ngIf="result">
+        <p *ngIf="!result.liveTraffic" class="tb-card p-2 mt-3 text-sm">ℹ {{ 'planner.noLiveTraffic' | t }}</p>
+        <div *ngIf="result.liveTraffic" class="flex items-center gap-3 mt-3 text-sm">
+          <label><input type="checkbox" [checked]="live" (change)="toggleLive()"> {{ 'planner.liveUpdates' | t }}</label>
+          <span class="tb-muted">{{ 'planner.updated' | t }}: {{ result.fetchedAt | date:'mediumTime' }}</span>
+        </div>
+        <p *ngIf="changeNote" class="tb-card p-2 mt-2 text-sm tb-highlight" role="status">⚠ {{ changeNote }}</p>
+        <p *ngIf="suggestion" class="tb-card p-2 mt-2 text-sm" role="status">
+          💡 {{ 'planner.suggest' | t:{ route: label(suggestion), n: result.suggestion!.savesMin } }}
+          <button class="tb-link ml-2" (click)="select(suggestion.id)">{{ 'planner.view' | t }}</button>
+        </p>
+
+        <div class="flex items-center gap-2 mt-4 mb-2">
+          <h2 class="font-semibold flex-1">{{ 'planner.routes' | t }}</h2>
+          <label class="text-sm">{{ 'community.sort' | t }}
+            <select class="tb-input" [(ngModel)]="sortBy">
+              <option value="time">{{ 'planner.byTime' | t }}</option>
+              <option value="distance">{{ 'planner.byDistance' | t }}</option>
+              <option value="traffic">{{ 'planner.byTraffic' | t }}</option>
+            </select></label>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm tb-table">
+            <thead><tr class="text-left">
+              <th></th><th>{{ 'planner.route' | t }}</th><th>{{ 'planner.time' | t }}</th><th>{{ 'planner.distance' | t }}</th>
+              <th>{{ 'planner.delay' | t }}</th><th>{{ 'planner.congestion' | t }}</th>
+            </tr></thead>
+            <tbody>
+              <tr *ngFor="let r of sorted" class="cursor-pointer" [class.tb-row-active]="r.id === selectedId" (click)="select(r.id)">
+                <td><input type="radio" name="route" [checked]="r.id === selectedId" [attr.aria-label]="label(r)"></td>
+                <td>{{ label(r) }}</td>
+                <td><strong>{{ hm(r.durationMin) }}</strong><div class="tb-muted text-xs" *ngIf="r.liveTraffic">{{ 'planner.freeFlow' | t }}: {{ hm(r.freeFlowMin) }}</div></td>
+                <td>{{ r.distanceKm }} km</td>
+                <td>{{ r.liveTraffic ? ('+' + r.delayMin + ' min') : '–' }}</td>
+                <td><span class="tb-chip" [ngClass]="'tb-cong-' + r.congestion">{{ ('planner.level.' + r.congestion) | t }}</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </ng-container>
+    </section>
+  </div>
+</main>

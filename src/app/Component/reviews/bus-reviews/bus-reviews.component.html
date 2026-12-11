@@ -1,0 +1,41 @@
+<div class="p-3 tb-surface">
+  <p *ngIf="loading" class="tb-muted">…</p>
+  <ng-container *ngIf="summary">
+    <div class="flex flex-wrap gap-6 items-start">
+      <div class="text-center">
+        <div class="text-4xl font-bold">{{ summary.count ? summary.average : '–' }}</div>
+        <div class="text-yellow-500 text-lg" aria-hidden="true">
+          <span *ngFor="let s of stars">{{ s <= summary.average + 0.25 ? '★' : '☆' }}</span>
+        </div>
+        <div class="tb-muted text-sm">{{ 'review.count' | t:{ n: summary.count } }}</div>
+      </div>
+      <div class="flex-1 min-w-[200px]">
+        <div *ngFor="let s of [5,4,3,2,1]" class="flex items-center gap-2 text-sm">
+          <span class="w-6">{{ s }}★</span>
+          <div class="flex-1 h-2 rounded bg-gray-200 overflow-hidden"><div class="h-2 bg-yellow-400" [style.width.%]="pct(s)"></div></div>
+          <span class="w-8 tb-muted">{{ summary.distribution[s] }}</span>
+        </div>
+      </div>
+    </div>
+
+    <p *ngIf="!summary.count" class="tb-muted mt-3">{{ 'review.none' | t }}</p>
+    <p *ngIf="message" class="text-sm mt-2" role="status">{{ message }}</p>
+
+    <h4 class="font-semibold mt-4 mb-2" *ngIf="summary.count">{{ 'review.recent' | t }}</h4>
+    <div *ngFor="let r of summary.reviews" class="border-t tb-border py-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <strong>{{ r.customerName }}</strong>
+        <span *ngIf="r.trusted" class="tb-badge" [title]="'review.trustedHint' | t">✔ {{ 'review.trusted' | t }}</span>
+        <span class="text-yellow-500">{{ '★'.repeat(r.rating) }}<span class="opacity-30">{{ '★'.repeat(5 - r.rating) }}</span></span>
+        <span class="tb-muted text-xs">{{ r.createdAt | date:'mediumDate' }}</span>
+      </div>
+      <p class="mt-1 whitespace-pre-line">{{ r.text }}</p>
+      <div class="flex gap-4 text-sm mt-1">
+        <button class="tb-link" (click)="upvote(r)" [disabled]="r.mine || !session.isVerified" [class.font-bold]="r.upvoted">
+          👍 {{ 'review.helpful' | t }} ({{ r.upvotes }})
+        </button>
+        <button class="tb-link" *ngIf="!r.mine && session.isLoggedIn && !r.reported" (click)="report(r)">⚑ {{ 'review.report' | t }}</button>
+      </div>
+    </div>
+  </ng-container>
+</div>

@@ -1,0 +1,79 @@
+<main class="max-w-6xl mx-auto p-4 grid gap-6 md:grid-cols-[1fr_280px]">
+  <section>
+    <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
+      <h1 class="text-2xl font-bold">{{ 'community.title' | t }}</h1>
+      <button *ngIf="session.isVerified" class="tb-btn" (click)="composing = !composing">＋ {{ 'community.newPost' | t }}</button>
+    </div>
+    <p *ngIf="!session.isVerified" class="tb-muted text-sm mb-3">{{ 'community.verifyToPost' | t }}</p>
+
+    <form *ngIf="composing" class="tb-card p-4 mb-4" (ngSubmit)="publish()">
+      <div class="grid gap-2 sm:grid-cols-3">
+        <label class="text-sm">{{ 'community.postType' | t }}
+          <select class="tb-input w-full" name="type" [(ngModel)]="draft.type">
+            <option *ngFor="let t of types.slice(1)" [value]="t">{{ ('community.type.' + t) | t }}</option>
+          </select></label>
+        <label class="text-sm">{{ 'community.topicLabel' | t }}
+          <select class="tb-input w-full" name="topic" [(ngModel)]="draft.topic">
+            <option *ngFor="let t of topics.slice(1)" [value]="t">{{ ('community.topic.' + t) | t }}</option>
+          </select></label>
+        <label class="text-sm">{{ 'community.routeTag' | t }}
+          <input class="tb-input w-full" name="route" maxlength="80" [(ngModel)]="draft.routeTag" placeholder="Delhi - Jaipur"></label>
+      </div>
+      <input class="tb-input w-full mt-2" name="title" maxlength="140" [(ngModel)]="draft.title" [placeholder]="'community.titlePlaceholder' | t">
+      <textarea class="tb-input w-full mt-2" name="body" rows="5" maxlength="5000" [(ngModel)]="draft.body" [placeholder]="'community.bodyPlaceholder' | t"></textarea>
+      <div class="mt-2">
+        <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple (change)="onFiles($event)">
+        <div class="flex gap-2 mt-2 flex-wrap">
+          <div *ngFor="let img of draft.images; let i = index" class="relative">
+            <img [src]="img" alt="" class="h-20 rounded">
+            <button type="button" class="absolute top-0 right-0 bg-black text-white rounded-full w-5 h-5 text-xs" (click)="removeImage(i)" [attr.aria-label]="'common.delete' | t">×</button>
+          </div>
+        </div>
+      </div>
+      <p *ngIf="error" class="text-red-500 text-sm mt-1" role="alert">{{ error }}</p>
+      <div class="mt-3 flex gap-2">
+        <button class="tb-btn" type="submit" [disabled]="posting">{{ 'community.publish' | t }}</button>
+        <button class="tb-btn-ghost" type="button" (click)="composing = false">{{ 'common.cancel' | t }}</button>
+      </div>
+    </form>
+
+    <div class="flex gap-2 flex-wrap mb-3">
+      <button *ngFor="let t of topics" class="tb-tab" [class.tb-tab-active]="filter.topic === t" (click)="setTopic(t)">
+        {{ t ? (('community.topic.' + t) | t) : ('community.all' | t) }}
+      </button>
+    </div>
+    <div class="flex gap-2 flex-wrap mb-4">
+      <input class="tb-input flex-1 min-w-[160px]" [(ngModel)]="filter.q" (keyup.enter)="apply()" [placeholder]="'community.search' | t">
+      <select class="tb-input" [(ngModel)]="filter.type" (change)="apply()" [attr.aria-label]="'community.postType' | t">
+        <option *ngFor="let t of types" [value]="t">{{ t ? (('community.type.' + t) | t) : ('community.allTypes' | t) }}</option>
+      </select>
+      <select class="tb-input" [(ngModel)]="filter.sort" (change)="apply()" [attr.aria-label]="'community.sort' | t">
+        <option value="recent">{{ 'community.sortRecent' | t }}</option>
+        <option value="popular">{{ 'community.sortPopular' | t }}</option>
+      </select>
+    </div>
+
+    <p *ngIf="loading" class="tb-muted">…</p>
+    <p *ngIf="!loading && !posts.length" class="tb-muted">{{ 'community.empty' | t }}</p>
+    <app-post-card *ngFor="let p of posts; trackBy: trackById" [post]="p" (removed)="onRemoved($event)"></app-post-card>
+
+    <div class="flex justify-center gap-3 mt-3" *ngIf="pages > 1">
+      <button class="tb-btn-ghost" [disabled]="filter.page <= 1" (click)="go(filter.page - 1)">‹</button>
+      <span>{{ filter.page }} / {{ pages }}</span>
+      <button class="tb-btn-ghost" [disabled]="filter.page >= pages" (click)="go(filter.page + 1)">›</button>
+    </div>
+  </section>
+
+  <aside>
+    <div class="tb-card p-4">
+      <h2 class="font-semibold mb-2">🔥 {{ 'community.trending' | t }}</h2>
+      <p *ngIf="!popular.length" class="tb-muted text-sm">{{ 'community.noTrending' | t }}</p>
+      <ol class="list-decimal pl-5">
+        <li *ngFor="let p of popular" class="mb-2 text-sm">
+          <a [routerLink]="['/community/post', p._id]" class="hover:underline">{{ p.title }}</a>
+          <div class="tb-muted text-xs">♥ {{ p.likes }} · 💬 {{ p.commentCount }}</div>
+        </li>
+      </ol>
+    </div>
+  </aside>
+</main>
