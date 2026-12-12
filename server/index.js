@@ -5,7 +5,7 @@ const mongoose=require('mongoose')
 
 const app=express();
 
-app.use(cors());
+app.use(cors({ origin: process.env.FRONTEND_URL || true }));
 app.use(bodyparser.json({limit:'6mb'}))
 const customerroutes=require("./routes/customer");
 const routesroute=require("./routes/route");
@@ -23,7 +23,7 @@ app.use(plannerroute)
 app.use(routesroute)
 app.use(customerroutes)
 
-const DBURL="mongodb+srv://admin:admin@tedbus.vqk1yid.mongodb.net/?retryWrites=true&w=majority&appName=tedbus"
+const DBURL = process.env.MONGODB_URI || "mongodb+srv://admin:admin@tedbus.vqk1yid.mongodb.net/?retryWrites=true&w=majority&appName=tedbus"
 mongoose.connect(DBURL)
 .then(()=> {console.log("Mongodb connected"); notifier.startWorkers()})
 .catch(err=> console.error('Mongodb connection error:' ,err))
@@ -38,7 +38,7 @@ app.get('/',(req,res)=>{
     res.send('Hello , Ted bus is working')
 })
 
-const PORT= 5000
+const PORT = process.env.PORT || 5000
 app.listen(PORT,()=>{
     console.log(`server is running on port ${PORT}`)
 })
